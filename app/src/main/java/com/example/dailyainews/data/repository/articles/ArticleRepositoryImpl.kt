@@ -11,6 +11,9 @@ class ArticleRepositoryImpl @Inject constructor(
 ) : ArticleRepository {
 
     override suspend fun getArticles(country: String): List<ArticleData> {
+        if (apiKey.isBlank()) {
+            throw IllegalStateException("Missing API key")
+        }
         val response = articleApi.getTopHeadlines(country = country, apiKey = apiKey)
         if (response.status != "ok") {
             throw IllegalStateException("News API returned status: ${response.status}")

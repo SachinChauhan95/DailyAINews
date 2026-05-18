@@ -7,7 +7,9 @@ sealed interface ArticlesUiState {
 
     data class Success(val articles: List<ArticleData>) : ArticlesUiState
 
-    data object Empty : ArticlesUiState
+    data object Error : ArticlesUiState
 
-    data class Error(val message: String) : ArticlesUiState
+    companion object {
+        const val ERROR_MESSAGE = "something went wrong !!"
+    }
 }

@@ -28,8 +28,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
@@ -82,11 +86,7 @@ private fun ArticlesScreenContent(
             when (uiState) {
                 ArticlesUiState.Loading -> LoadingContent()
                 is ArticlesUiState.Success -> ArticlesList(articles = uiState.articles)
-                ArticlesUiState.Empty -> EmptyContent(onRetry = onRetry)
-                is ArticlesUiState.Error -> ErrorContent(
-                    message = uiState.message,
-                    onRetry = onRetry,
-                )
+                ArticlesUiState.Error -> ErrorContent(onRetry = onRetry)
             }
         }
     }
@@ -103,7 +103,7 @@ private fun LoadingContent() {
 }
 
 @Composable
-private fun EmptyContent(onRetry: () -> Unit) {
+private fun ErrorContent(onRetry: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -112,34 +112,10 @@ private fun EmptyContent(onRetry: () -> Unit) {
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = "No articles found",
+            text = ArticlesUiState.ERROR_MESSAGE,
             style = MaterialTheme.typography.titleMedium,
-        )
-        Button(
-            onClick = onRetry,
-            modifier = Modifier.padding(top = 16.dp),
-        ) {
-            Text("Retry")
-        }
-    }
-}
-
-@Composable
-private fun ErrorContent(
-    message: String,
-    onRetry: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Center,
         )
         Button(
             onClick = onRetry,
@@ -207,7 +183,26 @@ private fun ArticleCard(article: ArticleData) {
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
+                Text(
+                    text = formatPublishedDate(article.publishedAt),
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    textAlign = TextAlign.End,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
+    }
+}
+
+private fun formatPublishedDate(isoDate: String): String {
+    return try {
+        val formatter = DateTimeFormatter.ofPattern("MMM d, yyyy")
+            .withZone(ZoneId.systemDefault())
+        formatter.format(Instant.parse(isoDate))
+    } catch (_: Exception) {
+        isoDate
     }
 }

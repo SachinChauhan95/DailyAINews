@@ -29,21 +29,14 @@ class ArticlesViewModel @Inject constructor(
             _uiState.update { ArticlesUiState.Loading }
             try {
                 val articles = articleRepository.getArticles(country)
-                _uiState.update {
-                    if (articles.isEmpty()) {
-                        ArticlesUiState.Empty
-                    } else {
-                        ArticlesUiState.Success(articles)
-                    }
+                if (articles.isEmpty()) {
+                    _uiState.update { ArticlesUiState.Error }
+                } else {
+                    _uiState.update { ArticlesUiState.Success(articles) }
                 }
             } catch (e: Exception) {
                 Timber.e(e, "Failed to load articles")
-                _uiState.update {
-                    ArticlesUiState.Error(
-                        message = e.message?.takeIf { it.isNotBlank() }
-                            ?: "Unable to load articles. Please try again.",
-                    )
-                }
+                _uiState.update { ArticlesUiState.Error }
             }
         }
     }
