@@ -18,6 +18,10 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        val newsApiKey = project.findProperty("NEWS_API_KEY") as? String ?: ""
+        buildConfigField("String", "NEWS_API_KEY", "\"664b059ae1364ebeb43334a58625e1e0\"")
+        buildConfigField("String", "NEWS_API_BASE_URL", "\"https://newsapi.org/\"")
     }
 
     buildTypes {
