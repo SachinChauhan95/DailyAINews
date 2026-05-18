@@ -2,6 +2,7 @@ package com.example.dailyainews.di
 
 import com.example.dailyainews.BuildConfig
 import com.example.dailyainews.data.remote.api.ArticleApi
+import com.example.dailyainews.data.remote.api.SourceApi
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Module
@@ -61,4 +62,9 @@ object NetworkModule {
     @Singleton
     fun provideArticleApi(retrofit: Retrofit): ArticleApi =
         retrofit.create(ArticleApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideSourceApi(retrofit: Retrofit): SourceApi =
+        retrofit.create(SourceApi::class.java)
 }

@@ -1,0 +1,24 @@
+---
+description: Hilt DI modules — wiring only, no business logic
+globs: app/src/main/java/**/di/**
+alwaysApply: false
+---
+
+# DI layer (`di/`)
+
+## Modules
+
+- `NetworkModule` — `@Provides` OkHttp, Moshi, Retrofit, `ArticleApi`, `@Named("newsApiKey")` from `BuildConfig`
+- `RepositoryModule` — `@Binds` repository interfaces to impls
+
+## Rules
+
+- `@InstallIn(SingletonComponent::class)` for app-wide deps
+- `@Singleton` on network stack and repositories
+- No UI, no coroutine launches, no API business rules in modules — only object construction
+- New repository binding → add to `RepositoryModule`; new Retrofit service → `NetworkModule`
+
+## App entry
+
+- `@HiltAndroidApp` on `DailyAINewsApplication`
+- Activities that use injection: `@AndroidEntryPoint`

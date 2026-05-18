@@ -1,0 +1,33 @@
+---
+description: Data layer — API and repository conventions
+globs: app/src/main/java/**/data/**
+alwaysApply: false
+---
+
+# Data layer
+
+## Structure
+
+- `data/remote/api/` — Retrofit interfaces only (`ArticleApi`)
+- `data/repository/<feature>/` — `XxxRepository` interface + `XxxRepositoryImpl`
+
+## Retrofit
+
+- `@GET` path is static (e.g. `v2/top-headlines`); parameters via `@Query`
+- Do not hardcode secrets in source; API key passed as `@Query("apiKey")` from repository
+- Prefer `@Named("newsApiKey")` injection in repository impl, not `BuildConfig` in the API interface
+
+## Repository impl
+
+- Suspend functions; throw on invalid API response (`status != "ok"`, blank API key)
+- Map response to `List<ArticleData>` (or feature DTO); no Android UI types
+- Log only via Timber at call sites in upper layers, or throw — keep impl focused
+
+## Models
+
+- JSON DTOs: `presentation/model/` with Moshi `@JsonClass(generateAdapter = true)`
+- Do not add Compose, ViewModel, or Context here
+
+## Tests
+
+- Unit-test repository with fake `ArticleApi`; no Compose in data tests

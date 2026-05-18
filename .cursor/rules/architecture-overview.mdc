@@ -1,0 +1,38 @@
+---
+description: Layer segregation and dependency rules for Daily AI News
+alwaysApply: true
+---
+
+# Architecture — layer segregation
+
+Package root: `com.example.dailyainews`
+
+## Layers (top → bottom)
+
+| Layer | Path | Responsibility |
+|-------|------|----------------|
+| **UI** | `ui/theme/` | Theme, colors, typography only |
+| **Presentation** | `presentation/` | Screens, ViewModels, `*UiState`, user-facing strings |
+| **Data** | `data/` | Retrofit APIs, repository interfaces + impl |
+| **DI** | `di/` | Hilt modules wiring dependencies |
+
+## Dependency direction (strict)
+
+```
+presentation  →  data (repository interfaces only)
+presentation  →  presentation/model (DTOs shared with API today)
+data          →  data/remote/api, presentation/model (DTOs only — no Compose/UI)
+di            →  may import all layers for @Provides / @Binds
+ui/theme      →  no business or network code
+```
+
+## Forbidden
+
+- Presentation importing `ArticleApi`, `Retrofit`, `OkHttp`, or `BuildConfig` directly
+- Data importing `ViewModel`, `Composable`, or screen code
+- Network calls inside Composables or ViewModels (use repository)
+- Putting Hilt `@Module` classes outside `di/`
+
+## Feature layout
+
+New features mirror `presentation/articles/`: `*Screen.kt`, `*ViewModel.kt`, `*UiState.kt` plus `data/repository/<feature>/`.
