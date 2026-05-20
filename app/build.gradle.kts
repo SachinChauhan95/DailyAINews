@@ -106,6 +106,9 @@ dependencies {
     // Images
     implementation(libs.coil.compose)
 
+    // Local storage
+    implementation(libs.androidx.datastore.preferences)
+
     // Debug
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

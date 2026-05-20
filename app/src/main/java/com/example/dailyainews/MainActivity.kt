@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import com.example.dailyainews.presentation.navigation.MainScreen
+import com.example.dailyainews.presentation.navigation.AppNavHost
 import com.example.dailyainews.ui.theme.DailyAINewsTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             DailyAINewsTheme {
-                MainScreen(modifier = Modifier.fillMaxSize())
+                AppNavHost(modifier = Modifier.fillMaxSize())
             }
         }
     }

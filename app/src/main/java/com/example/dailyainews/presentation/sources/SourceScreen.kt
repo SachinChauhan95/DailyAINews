@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -35,6 +36,7 @@ import com.example.dailyainews.presentation.model.SourceData
 
 @Composable
 fun SourceScreen(
+    onProfileClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SourcesViewModel = hiltViewModel(),
 ) {
@@ -43,6 +45,7 @@ fun SourceScreen(
     SourceScreenContent(
         uiState = uiState,
         onRetry = viewModel::loadSources,
+        onProfileClick = onProfileClick,
         modifier = modifier,
     )
 }
@@ -52,6 +55,7 @@ fun SourceScreen(
 private fun SourceScreenContent(
     uiState: SourcesUiState,
     onRetry: () -> Unit,
+    onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -60,6 +64,12 @@ private fun SourceScreenContent(
             TopAppBar(
                 title = { Text("Sources") },
                 actions = {
+                    IconButton(onClick = onProfileClick) {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = "Profile",
+                        )
+                    }
                     if (uiState !is SourcesUiState.Loading) {
                         IconButton(onClick = onRetry) {
                             Icon(

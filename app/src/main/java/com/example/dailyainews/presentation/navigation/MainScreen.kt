@@ -41,7 +41,10 @@ private val bottomNavItems = listOf(
 )
 
 @Composable
-fun MainScreen(modifier: Modifier = Modifier) {
+fun MainScreen(
+    onProfileClick: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -80,10 +83,10 @@ fun MainScreen(modifier: Modifier = Modifier) {
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(AppDestinations.ARTICLES) {
-                ArticlesScreen()
+                ArticlesScreen(onProfileClick = onProfileClick)
             }
             composable(AppDestinations.SOURCES) {
-                SourceScreen()
+                SourceScreen(onProfileClick = onProfileClick)
             }
         }
     }
