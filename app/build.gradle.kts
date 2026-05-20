@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -19,9 +21,21 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        val newsApiKey = project.findProperty("NEWS_API_KEY") as? String ?: ""
-        buildConfigField("String", "NEWS_API_KEY", "\"664b059ae1364ebeb43334a58625e1e0\"")
+        // Load properties from local.properties
+        val localProperties = Properties()
+        val localPropertiesFile = project.rootProject.file("local.properties")
+        if (localPropertiesFile.exists()) {
+            localProperties.load(localPropertiesFile.inputStream())
+        }
+
+        val newsApiKey = localProperties.getProperty("NEWS_API_KEY") ?: "664b059ae1364ebeb43334a58625e1e0"
+        val openAiApiKey = localProperties.getProperty("OPENAI_API_KEY") ?: ""
+
+        buildConfigField("String", "NEWS_API_KEY", "\"$newsApiKey\"")
         buildConfigField("String", "NEWS_API_BASE_URL", "\"https://newsapi.org/\"")
+        
+        buildConfigField("String", "OPENAI_API_KEY", "\"$openAiApiKey\"")
+        buildConfigField("String", "OPENAI_API_BASE_URL", "\"https://api.openai.com/v1/\"")
     }
 
     buildTypes {
@@ -50,7 +64,7 @@ dependencies {
     // Core
     implementation(libs.androidx.core.ktx)
 
-    // Lifecycle & ViewModel (StateFlow + Compose integration)
+    // Lifecycle & ViewModel
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

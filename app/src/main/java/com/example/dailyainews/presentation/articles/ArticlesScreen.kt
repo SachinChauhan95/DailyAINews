@@ -1,56 +1,62 @@
 package com.example.dailyainews.presentation.articles
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.example.dailyainews.ai.presentation.SummarizeScreen
+import com.example.dailyainews.ai.presentation.SummarizeViewModel
 import com.example.dailyainews.presentation.model.ArticleData
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArticlesScreen(
     modifier: Modifier = Modifier,
     viewModel: ArticlesViewModel = hiltViewModel(),
+    summarizeViewModel: SummarizeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var showSummarizeSheet by remember { mutableStateOf(false) }
 
     ArticlesScreenContent(
         uiState = uiState,
         onRetry = viewModel::loadArticles,
+        onSummarizeClick = { showSummarizeSheet = true },
         modifier = modifier,
     )
+
+    if (showSummarizeSheet) {
+        val articlesContent = (uiState as? ArticlesUiState.Success)?.articles?.joinToString("\n\n") {
+            "${it.title}: ${it.description ?: ""}"
+        } ?: ""
+
+        ModalBottomSheet(
+            onDismissRequest = { showSummarizeSheet = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            dragHandle = { BottomSheetDefaults.DragHandle() }
+        ) {
+            SummarizeScreen(
+                newsContent = articlesContent,
+                viewModel = summarizeViewModel
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,6 +64,7 @@ fun ArticlesScreen(
 private fun ArticlesScreenContent(
     uiState: ArticlesUiState,
     onRetry: () -> Unit,
+    onSummarizeClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -77,6 +84,17 @@ private fun ArticlesScreenContent(
                 },
             )
         },
+        floatingActionButton = {
+            if (uiState is ArticlesUiState.Success) {
+                ExtendedFloatingActionButton(
+                    onClick = onSummarizeClick,
+                    icon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) },
+                    text = { Text("Summarize") },
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+        }
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -129,7 +147,7 @@ private fun ErrorContent(onRetry: () -> Unit) {
 @Composable
 private fun ArticlesList(articles: List<ArticleData>) {
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 80.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(
